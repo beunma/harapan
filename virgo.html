@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teknik Rekayasa Data Statistik - Sistem 2D Otomatis</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: #e0e0e0;
+      padding: 15px;
+      margin: 0;
+    }
+
+    .top-bar {
+      background: #181818;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+
+    .top-bar label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #00ffcc;
+      font-size: 13px;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .top-controls textarea {
+      flex: 1;
+      min-width: 240px;
+      min-height: 44px;
+      margin-bottom: 0;
+      resize: vertical;
+    }
+
+    .error-msg {
+      color: #ff6e6e;
+      font-size: 12px;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .session-block {
+      border: 1px solid #383838;
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 24px;
+      background: #151515;
+    }
+
+    .session-header {
+      background: #252525;
+      border-left: 4px solid #00ffcc;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .session-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .session-meta {
+      font-family: monospace;
+      font-size: 12px;
+      color: #ffeb3b;
+    }
+
+    .row.clearfix {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .col-md-6 {
+      flex: 1;
+      min-width: 320px;
+    }
+
+    .field-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .field-item {
+      width: calc(50% - 3px);
+    }
+
+    .field-item.full {
+      width: 100%;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      color: #b0b0b0;
+      margin-bottom: 2px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background-color: #1e1e1e;
+      color: #00ffcc;
+      border: 1px solid #444;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #00ffcc;
+    }
+
+    .panel {
+      border: 1px solid #333;
+      border-radius: 4px;
+      margin-top: 10px;
+      background: #181818;
+    }
+
+    .panel-heading {
+      padding: 8px 12px;
+      font-weight: bold;
+      background: #252525;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #333;
+      font-size: 13px;
+    }
+
+    .panel-body {
+      padding: 6px;
+    }
+
+    .panel-danger {
+      border-color: #d32f2f;
+    }
+
+    .panel-danger .panel-heading {
+      background: #b71c1c;
+      color: #fff;
+    }
+
+    .panel-success {
+      border-color: #388e3c;
+    }
+
+    .panel-success .panel-heading {
+      background: #1b5e20;
+      color: #fff;
+    }
+
+    .panel-primary {
+      border-color: #1976d2;
+    }
+
+    .panel-primary .panel-heading {
+      background: #0d47a1;
+      color: #fff;
+    }
+
+    .panel-info {
+      border-color: #00838f;
+    }
+
+    .panel-info .panel-heading {
+      background: #006064;
+      color: #fff;
+    }
+
+    table.ln-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      background: #000;
+    }
+
+    table.ln-table td {
+      border: 1px solid #333;
+      text-align: center;
+      padding: 6px 2px;
+      font-weight: bold;
+      font-family: monospace;
+      color: #555;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    table.ln-table td.patah-0 {
+      background-color: #2e7d32 !important;
+      color: #fff !important;
+    }
+
+    table.ln-table td.patah-1 {
+      background-color: #f57f17 !important;
+      color: #fff !important;
+      opacity: 0.95;
+    }
+
+    table.ln-table td.patah-2 {
+      background-color: #e65100 !important;
+      color: #fff !important;
+      opacity: 0.85;
+    }
+
+    table.ln-table td.patah-3 {
+      background-color: #c62828 !important;
+      color: #ccc !important;
+      opacity: 0.75;
+    }
+
+    table.ln-table td.patah-4 {
+      background-color: #4e342e !important;
+      color: #aaa !important;
+      opacity: 0.6;
+    }
+
+    table.ln-table td.patah-high {
+      background-color: #212121 !important;
+      color: #666 !important;
+      opacity: 0.4;
+    }
+
+    .btn-custom {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+      background: #d81b60;
+      color: #fff;
+    }
+
+    .btn-custom.is-reset {
+      background: #f44336;
+    }
+
+    .btn-custom:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-copy-header {
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 3px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: bold;
+      margin-left: 5px;
+    }
+
+    .btn-clean-header {
+      background: #ff5252;
+      color: #fff;
+      border: none;
+      padding: 3px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: bold;
+      margin-left: 5px;
+    }
+
+    textarea.ln {
+      width: 100%;
+      color: #00ff00;
+      font-family: monospace;
+      background: #0a0a0a;
+      border: none;
+      resize: vertical;
+      padding: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="top-bar">
+    <label for="user_input">
+      TEKNIK REKAYASA DATA STATISTIK — Input Pasangan 4 Digit (contoh: 1255,5038)
+    </label>
+    <div class="top-controls">
+      <textarea
+        id="user_input"
+        rows="2"
+        placeholder="Ketik data, contoh: 1255,5038"
+      ></textarea>
+
+      <select id="global_separator" style="width:155px;" onchange="handleSeparatorChange()">
+        <option value="*">Pemisah (*)</option>
+        <option value="#">Pemisah (#)</option>
+        <option value=",">Pemisah (,)</option>
+        <option value=".">Pemisah (.)</option>
+        <option value=" ">Pemisah Spasi</option>
+      </select>
+
+      <button
+        type="button"
+        id="btn_action"
+        class="btn-custom"
+        onclick="handleActionButton()"
+      >
+        Proses Rekayasa
+      </button>
+    </div>
+    <div id="error_msg" class="error-msg"></div>
+  </div>
+
+  <div id="sessions_container"></div>
+
+  <div class="panel panel-info" id="panel_gabungan" style="display:none; margin-top:20px;">
+    <div class="panel-heading">
+      <span id="label_gabungan">Gabungan Terpilih Semua Sesi = 0 LN</span>
+      <div>
+        <button type="button" class="btn-copy-header" onclick="copyTextById('result_gabungan', this)">
+          Copy
+        </button>
+        <button type="button" class="btn-clean-header" onclick="cleanGabungan()">
+          Clean
+        </button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <textarea id="result_gabungan" class="ln" rows="3" readonly></textarea>
+    </div>
+  </div>
+
+  <script>
+    let buttonMode = 'proses';
+    const sessionTerpilih = {};
+    let gabunganTerpilih = [];
+
+    function isBesar(d) {
+      return d >= 5;
+    }
+
+    function isGanjil(d) {
+      return d % 2 !== 0;
+    }
+
+    function getJumlah1D(val) {
+      while (val >= 10) {
+        val = Math.floor(val / 10) + (val % 10);
+      }
+      return val;
+    }
+
+    function scoreSingleDigit(a, b) {
+      if (a === b) return 0.5;
+      const sameParity = isGanjil(a) === isGanjil(b);
+      const sameSize = isBesar(a) === isBesar(b);
+      if (sameParity && sameSize) return 1;
+      if (sameParity || sameSize) return 2;
+      return 3;
+    }
+
+    function classifyScoring(total) {
+      if (total >= 4) return 'BESAR';
+      if (total <= 2) return 'KECIL';
+      return 'SEDANG';
+    }
+
+    function getDigitOff(d, category) {
+      if (category === 'BESAR') {
+        return [0, 1, 2, 3, 4].includes(d) ? '56789' : '12340';
+      }
+      if (category === 'KECIL') {
+        return [0, 1, 2, 3, 4].includes(d) ? '12340' : '56789';
+      }
+      if ([0, 2, 4].includes(d)) return '579';
+      if ([1, 3].includes(d)) return '68';
+      if ([9, 5, 7].includes(d)) return '240';
+      return '13';
+    }
+
+    function getJumlahAtauSelisihOff(val, category) {
+      const mapBesarSedang = {
+        0: '34567',
+        1: '45678',
+        2: '56789',
+        3: '67890',
+        4: '78901',
+        5: '89012',
+        6: '12390',
+        7: '12340',
+        8: '12345',
+        9: '23456'
+      };
+      const mapKecil = {
+        0: '89012',
+        1: '12390',
+        2: '12340',
+        3: '12345',
+        4: '23456',
+        5: '34567',
+        6: '45678',
+        7: '56789',
+        8: '67890',
+        9: '78901'
+      };
+      return category === 'KECIL' ? mapKecil[val] : mapBesarSedang[val];
+    }
+
+    function formatScoreNum(n) {
+      return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+    }
+
+    function getSeparator() {
+      return document.getElementById('global_separator').value || ' ';
+    }
+
+    function handleActionButton() {
+      if (buttonMode === 'reset') {
+        resetSemua();
+        return;
+      }
+
+      const btn = document.getElementById('btn_action');
+      const errBox = document.getElementById('error_msg');
+      const raw = document.getElementById('user_input').value.trim();
+
+      errBox.style.display = 'none';
+      errBox.textContent = '';
+
+      const parts = raw.split(',').map(s => s.replace(/\D/g, '')).filter(Boolean);
+      if (parts.length !== 2 || parts[0].length < 2 || parts[1].length < 2) {
+        errBox.textContent = 'Masukkan 2 kelompok angka dipisahkan koma, minimal 2 digit per sisi (contoh: 1255,5038).';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const left = parts[0];
+      const right = parts[1];
+      const pairCount = Math.min(left.length, right.length) - 1;
+
+      btn.disabled = true;
+      btn.textContent = 'Reset';
+      btn.classList.add('is-reset');
+
+      setTimeout(() => {
+        const container = document.getElementById('sessions_container');
+        container.innerHTML = '';
+        Object.keys(sessionTerpilih).forEach(k => delete sessionTerpilih[k]);
+        gabunganTerpilih = [];
+        renderGabunganArea();
+
+        for (let i = 0; i < pairCount; i++) {
+          const kiri2D = left.slice(i, i + 2);
+          const kanan2D = right.slice(i, i + 2);
+          const sessionEl = buildSessionElement(i + 1, kiri2D, kanan2D);
+          container.appendChild(sessionEl);
+        }
+
+        document.getElementById('panel_gabungan').style.display = 'block';
+        buttonMode = 'reset';
+        btn.disabled = false;
+      }, 60);
+    }
+
+    function resetSemua() {
+      document.getElementById('user_input').value = '';
+      document.getElementById('sessions_container').innerHTML = '';
+      document.getElementById('error_msg').style.display = 'none';
+      document.getElementById('error_msg').textContent = '';
+      document.getElementById('panel_gabungan').style.display = 'none';
+      Object.keys(sessionTerpilih).forEach(k => delete sessionTerpilih[k]);
+      gabunganTerpilih = [];
+      renderGabunganArea();
+
+      const btn = document.getElementById('btn_action');
+      btn.disabled = false;
+      btn.textContent = 'Proses Rekayasa';
+      btn.classList.remove('is-reset');
+      buttonMode = 'proses';
+    }
+
+    function buildSessionElement(sesiNo, kiri2D, kanan2D) {
+      const l1 = parseInt(kiri2D[0], 10);
+      const l2 = parseInt(kiri2D[1], 10);
+      const d1 = parseInt(kanan2D[0], 10);
+      const d2 = parseInt(kanan2D[1], 10);
+      const refVal = parseInt(kanan2D, 10);
+
+      const s1 = scoreSingleDigit(l1, d1);
+      const s2 = scoreSingleDigit(l2, d2);
+      const totalScore = s1 + s2;
+      const category = classifyScoring(totalScore);
+
+      const jmlRef = getJumlah1D(d1 + d2);
+      const slsRef = Math.abs(d1 - d2);
+
+      const f1 = getDigitOff(d1, category);
+      const f2 = getDigitOff(d2, category);
+      const f3 = getJumlahAtauSelisihOff(jmlRef, category);
+      const f4 = getJumlahAtauSelisihOff(slsRef, category);
+      const f5 = isBesar(d1) ? 'Besar' : 'Kecil';
+      const f6 = isGanjil(d1) ? 'Ganjil' : 'Genap';
+      const f7 = isBesar(d2) ? 'Besar' : 'Kecil';
+      const f8 = isGanjil(d2) ? 'Ganjil' : 'Genap';
+      const f9 = isGanjil(d1) === isGanjil(d2) ? 'HomoGG' : 'SilangGG';
+      const f10 = isBesar(d1) === isBesar(d2) ? 'HomoBK' : 'SilangBK';
+      const f11 = (refVal >= 25 && refVal <= 74) ? 'Tengah' : 'Tepi';
+      const f12 = jmlRef >= 5 ? 'JumlahBesar' : 'JumlahKecil';
+      const f13 = isGanjil(jmlRef) ? 'JumlahGanjil' : 'JumlahGenap';
+      const f14 = d1 > d2 ? 'Kempis' : (d1 < d2 ? 'Kembang' : '');
+
+      sessionTerpilih[sesiNo] = [];
+
+      const buckets = {};
+      const cellClassMap = {};
+
+      for (let i = 0; i < 100; i++) {
+        const numStr = String(i).padStart(2, '0');
+        const k = parseInt(numStr[0], 10);
+        const e = parseInt(numStr[1], 10);
+        const jml = getJumlah1D(k + e);
+        const sls = Math.abs(k - e);
+
+        let patah = 0;
+
+        if (f1.includes(numStr[0])) patah++;
+        if (f2.includes(numStr[1])) patah++;
+        if (f3.includes(String(jml))) patah++;
+        if (f4.includes(String(sls))) patah++;
+
+        if (f5 === 'Besar' && k < 5) patah++;
+        if (f5 === 'Kecil' && k >= 5) patah++;
+
+        if (f6 === 'Ganjil' && k % 2 === 0) patah++;
+        if (f6 === 'Genap' && k % 2 !== 0) patah++;
+
+        if (f7 === 'Besar' && e < 5) patah++;
+        if (f7 === 'Kecil' && e >= 5) patah++;
+
+        if (f8 === 'Ganjil' && e % 2 === 0) patah++;
+        if (f8 === 'Genap' && e % 2 !== 0) patah++;
+
+        if (f9 === 'HomoGG' && (k % 2 !== e % 2)) patah++;
+        if (f9 === 'SilangGG' && (k % 2 === e % 2)) patah++;
+
+        if (f10 === 'HomoBK' && (isBesar(k) !== isBesar(e))) patah++;
+        if (f10 === 'SilangBK' && (isBesar(k) === isBesar(e))) patah++;
+
+        if (f11 === 'Tengah' && (i < 25 || i > 74)) patah++;
+        if (f11 === 'Tepi' && (i >= 25 && i <= 74)) patah++;
+
+        if (f12 === 'JumlahBesar' && jml < 5) patah++;
+        if (f12 === 'JumlahKecil' && jml >= 5) patah++;
+
+        if (f13 === 'JumlahGanjil' && jml % 2 === 0) patah++;
+        if (f13 === 'JumlahGenap' && jml % 2 !== 0) patah++;
+
+        if (f14 === 'Kembang' && k >= e) patah++;
+        if (f14 === 'Kempis' && k <= e) patah++;
+
+        if (!buckets[patah]) buckets[patah] = [];
+        buckets[patah].push(numStr);
+        cellClassMap[numStr] = patah <= 4 ? `patah-${patah}` : 'patah-high';
+      }
+
+      const sep = getSeparator();
+      const wrapper = document.createElement('div');
+      wrapper.className = 'session-block';
+      wrapper.dataset.sesi = String(sesiNo);
+
+      let tableRowsHtml = '';
+      for (let r = 0; r < 10; r++) {
+        let cellsHtml = '';
+        for (let c = 0; c < 10; c++) {
+          const code = `${r}${c}`;
+          cellsHtml += `<td class="${cellClassMap[code]}">${code}</td>`;
+        }
+        tableRowsHtml += `<tr>${cellsHtml}</tr>`;
+      }
+
+      const sortedPatah = Object.keys(buckets).map(Number).sort((a, b) => a - b);
+      let bucketsHtml = '';
+      sortedPatah.forEach(pVal => {
+        const list = buckets[pVal];
+        const title = pVal === 0 ? 'LN TOP' : `Patah ${pVal}`;
+        let panelClass = 'panel-danger';
+        if (pVal === 0) panelClass = 'panel-primary';
+        else if (pVal === 1 || pVal === 2) panelClass = 'panel-success';
+
+        const boxId = `s${sesiNo}_patah_${pVal}`;
+        bucketsHtml += `
+          <div class="panel ${panelClass}">
+            <div class="panel-heading">
+              <span>${title} = ${list.length} LN</span>
+              <button
+                type="button"
+                class="btn-copy-header"
+                onclick="copyBucket(${sesiNo}, '${boxId}', this)"
+              >
+                Copy
+              </button>
+            </div>
+            <div class="panel-body">
+              <textarea id="${boxId}" class="ln ln-bucket" rows="2" readonly>${list.join(sep)}</textarea>
+            </div>
+          </div>
+        `;
+      });
+
+      wrapper.innerHTML = `
+        <div class="session-header">
+          <div class="session-title">SESI ${sesiNo} (${category})</div>
+          <div class="session-meta">
+            ${kiri2D} vs ${kanan2D} | Acuan: ${kanan2D} | Score: ${l1}&rarr;${d1} (${formatScoreNum(s1)}) + ${l2}&rarr;${d2} (${formatScoreNum(s2)}) = ${formatScoreNum(totalScore)}
+          </div>
+        </div>
+
+        <div class="row clearfix">
+          <div class="col-md-6">
+            <div class="field-grid">
+              <div class="field-item">
+                <span class="field-label">1. Digit 1 OFF (${d1})</span>
+                <input type="text" value="${f1}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">2. Digit 2 OFF (${d2})</span>
+                <input type="text" value="${f2}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">3. Jumlah 2 Digits OFF (${jmlRef})</span>
+                <input type="text" value="${f3}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">4. Selisih 2 Digits OFF (${slsRef})</span>
+                <input type="text" value="${f4}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">5. Digit 1 Besar/Kecil</span>
+                <input type="text" value="${f5}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">6. Digit 1 Ganjil/Genap</span>
+                <input type="text" value="${f6}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">7. Digit 2 Besar/Kecil</span>
+                <input type="text" value="${f7}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">8. Digit 2 Ganjil/Genap</span>
+                <input type="text" value="${f8}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">9. HomoGG / SilangGG</span>
+                <input type="text" value="${f9}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">10. HomoBK / SilangBK</span>
+                <input type="text" value="${f10}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">11. Tengah / Tepi</span>
+                <input type="text" value="${f11}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">12. JumlahBesar / JumlahKecil</span>
+                <input type="text" value="${f12}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">13. JumlahGanjil / JumlahGenap</span>
+                <input type="text" value="${f13}" readonly>
+              </div>
+              <div class="field-item">
+                <span class="field-label">14. Kembang / Kempis</span>
+                <input type="text" value="${f14}" placeholder="(sama besar - kosong)" readonly>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="panel-heading" style="border-radius:4px;">
+              <span>LN DASAR (00 - 99) — Sesi ${sesiNo}</span>
+            </div>
+            <table class="ln-table">
+              <tbody>${tableRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          ${bucketsHtml}
+        </div>
+
+        <div class="panel panel-info" style="margin-top:12px;">
+          <div class="panel-heading">
+            <span id="s${sesiNo}_label_terpilih">Terpilih Sesi ${sesiNo} = 0 LN</span>
+            <div>
+              <button
+                type="button"
+                class="btn-copy-header"
+                onclick="copyTextById('s${sesiNo}_result_terpilih', this)"
+              >
+                Copy
+              </button>
+              <button
+                type="button"
+                class="btn-clean-header"
+                onclick="cleanSessionTerpilih(${sesiNo})"
+              >
+                Clean
+              </button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <textarea id="s${sesiNo}_result_terpilih" class="ln" rows="2" readonly></textarea>
+          </div>
+        </div>
+      `;
+
+      return wrapper;
+    }
+
+    function copyBucket(sesiNo, textareaId, btn) {
+      const textarea = document.getElementById(textareaId);
+      if (!textarea || !textarea.value) return;
+
+      const items = textarea.value.match(/\b\d{2}\b/g) || [];
+      items.forEach(item => {
+        if (!sessionTerpilih[sesiNo].includes(item)) {
+          sessionTerpilih[sesiNo].push(item);
+        }
+        if (!gabunganTerpilih.includes(item)) {
+          gabunganTerpilih.push(item);
+        }
+      });
+
+      renderSessionTerpilih(sesiNo);
+      renderGabunganArea();
+      writeClipboard(textarea.value, textarea, btn);
+    }
+
+    function renderSessionTerpilih(sesiNo) {
+      const sep = getSeparator();
+      const list = sessionTerpilih[sesiNo] || [];
+      const lbl = document.getElementById(`s${sesiNo}_label_terpilih`);
+      const box = document.getElementById(`s${sesiNo}_result_terpilih`);
+      if (lbl) lbl.textContent = `Terpilih Sesi ${sesiNo} = ${list.length} LN`;
+      if (box) box.value = list.join(sep);
+    }
+
+    function cleanSessionTerpilih(sesiNo) {
+      sessionTerpilih[sesiNo] = [];
+      renderSessionTerpilih(sesiNo);
+    }
+
+    function renderGabunganArea() {
+      const sep = getSeparator();
+      document.getElementById('label_gabungan').textContent =
+        `Gabungan Terpilih Semua Sesi = ${gabunganTerpilih.length} LN`;
+      document.getElementById('result_gabungan').value = gabunganTerpilih.join(sep);
+    }
+
+    function cleanGabungan() {
+      gabunganTerpilih = [];
+      renderGabunganArea();
+    }
+
+    function handleSeparatorChange() {
+      const sep = getSeparator();
+      document.querySelectorAll('textarea.ln-bucket').forEach(ta => {
+        const items = ta.value.match(/\b\d{2}\b/g) || [];
+        ta.value = items.join(sep);
+      });
+      Object.keys(sessionTerpilih).forEach(sesiNo => {
+        renderSessionTerpilih(Number(sesiNo));
+      });
+      renderGabunganArea();
+    }
+
+    function copyTextById(id, btn) {
+      const ta = document.getElementById(id);
+      if (!ta || !ta.value) return;
+      writeClipboard(ta.value, ta, btn);
+    }
+
+    function writeClipboard(text, fallbackEl, btn) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showCopySuccess(btn));
+      } else {
+        fallbackEl.select();
+        document.execCommand('copy');
+        showCopySuccess(btn);
+      }
+    }
+
+    function showCopySuccess(btn) {
+      const oldText = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.style.background = '#4caf50';
+      btn.style.color = '#fff';
+      setTimeout(() => {
+        btn.textContent = oldText;
+        btn.style.background = '#fff';
+        btn.style.color = '#000';
+      }, 1200);
+    }
+  </script>
+
+</body>
+</html>

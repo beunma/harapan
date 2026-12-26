@@ -1,0 +1,1691 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teknik Rekayasa Data Statistik 2D</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #121212;
+  color: #e0e0e0;
+  padding: 15px;
+  margin: 0;
+}
+
+.main-input {
+  background: #181818;
+  border: 1px solid #444;
+  padding: 15px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+}
+
+.main-input textarea {
+  width: 100%;
+  min-height: 65px;
+  background: #1e1e1e;
+  color: #00ffcc;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 10px;
+  font-size: 16px;
+  resize: vertical;
+  font-family: monospace;
+}
+
+button, select, input, textarea {
+  font-family: Arial, sans-serif;
+}
+
+.btn-custom {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 7px;
+}
+
+.btn-main {
+  background: #d81b60;
+  color: white;
+  width: 100%;
+  font-size: 15px;
+}
+
+.btn-main:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-copy-header {
+  background: white;
+  color: black;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: bold;
+  margin-left: 5px;
+}
+
+.btn-clean-header {
+  background: #ff5252;
+  color: white;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: bold;
+  margin-left: 5px;
+}
+
+.panel {
+  border: 1px solid #333;
+  border-radius: 4px;
+  margin-top: 10px;
+  background: #181818;
+  overflow: hidden;
+}
+
+.panel-heading {
+  padding: 8px 12px;
+  font-weight: bold;
+  background: #252525;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #333;
+}
+
+.panel-body {
+  padding: 10px;
+}
+
+.panel-danger {
+  border-color: #d32f2f;
+}
+
+.panel-danger .panel-heading {
+  background: #b71c1c;
+  color: white;
+}
+
+.panel-success {
+  border-color: #388e3c;
+}
+
+.panel-success .panel-heading {
+  background: #1b5e20;
+  color: white;
+}
+
+.panel-primary {
+  border-color: #1976d2;
+}
+
+.panel-primary .panel-heading {
+  background: #0d47a1;
+  color: white;
+}
+
+.panel-info {
+  border-color: #00838f;
+}
+
+.panel-info .panel-heading {
+  background: #006064;
+  color: white;
+}
+
+.panel-warning {
+  border-color: #f57f17;
+}
+
+.panel-warning .panel-heading {
+  background: #f57f17;
+  color: white;
+}
+
+.session {
+  border: 2px solid #444;
+  border-radius: 6px;
+  padding: 10px;
+  margin-top: 22px;
+  background: #151515;
+}
+
+.session-title {
+  background: #263238;
+  padding: 12px;
+  margin: -10px -10px 12px;
+  font-weight: bold;
+  font-size: 17px;
+  color: #00ffcc;
+}
+
+.score-summary {
+  background: #051408;
+  border: 1px solid #1b5e20;
+  padding: 10px;
+  border-radius: 4px;
+  color: #00e676;
+  font-family: monospace;
+  white-space: pre-wrap;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.row-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.field {
+  width: calc(50% - 3px);
+  min-width: 140px;
+  flex: 1 1 calc(50% - 3px);
+}
+
+.field label {
+  display: block;
+  font-size: 11px;
+  color: #aaa;
+  margin-bottom: 4px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  background: #1e1e1e;
+  color: #00ffcc;
+  border: 1px solid #444;
+  padding: 7px;
+  border-radius: 4px;
+  font-size: 13px;
+  min-height: 34px;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: #00ffcc;
+}
+
+.section-label {
+  font-weight: bold;
+  color: #ffeb3b;
+  margin: 14px 0 7px;
+  font-size: 13px;
+}
+
+table#ln {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background: #000;
+  table-layout: fixed;
+}
+
+table#ln td {
+  border: 1px solid #333;
+  text-align: center;
+  padding: 6px 1px;
+  font-weight: bold;
+  font-family: monospace;
+  font-size: 12px;
+  color: #555;
+  transition: all 0.2s ease;
+}
+
+table#ln td.patah-0 {
+  background: #2e7d32 !important;
+  color: white !important;
+}
+
+table#ln td.patah-1 {
+  background: #f57f17 !important;
+  color: white !important;
+}
+
+table#ln td.patah-2 {
+  background: #e65100 !important;
+  color: white !important;
+}
+
+table#ln td.patah-3 {
+  background: #c62828 !important;
+  color: #fff !important;
+  opacity: 0.85;
+}
+
+table#ln td.patah-4 {
+  background: #4e342e !important;
+  color: #fff !important;
+}
+
+table#ln td.patah-high {
+  background: #212121 !important;
+  color: #aaa !important;
+}
+
+textarea.ln {
+  width: 100%;
+  color: #00ff00;
+  font-family: monospace;
+  background: #0a0a0a;
+  border: none;
+  resize: vertical;
+  padding: 8px;
+  font-size: 13px;
+  min-height: 65px;
+}
+
+textarea.info-helper {
+  width: 100%;
+  color: #ffeb3b;
+  font-family: monospace;
+  background: #111;
+  border: 1px solid #333;
+  resize: none;
+  padding: 8px;
+  font-size: 12px;
+}
+
+.result-panel {
+  margin-top: 10px;
+}
+
+.terpilih-area {
+  margin-top: 15px;
+}
+
+.error-box {
+  color: #ff5252;
+  background: #311;
+  border: 1px solid #d32f2f;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 4px;
+  display: none;
+}
+
+.separator-box {
+  margin-top: 10px;
+}
+
+.separator-box select {
+  background: #1e1e1e;
+  color: #00ffcc;
+  padding: 7px;
+  border: 1px solid #444;
+  border-radius: 4px;
+}
+
+@media(max-width:480px) {
+  body {
+    padding: 8px;
+  }
+
+  table#ln td {
+    font-size: 10px;
+    padding: 5px 0;
+  }
+
+  .session {
+    padding: 7px;
+  }
+
+  .session-title {
+    margin: -7px -7px 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="main-input">
+
+  <div style="font-weight:bold;color:#00ffcc;margin-bottom:8px;">
+    TEKNIK REKAYASA DATA STATISTIK 2D
+  </div>
+
+  <textarea
+    id="dataInput"
+    placeholder="Masukkan dua angka 4D dipisahkan koma&#10;Contoh: 1255,5038"
+  ></textarea>
+
+  <div class="separator-box">
+    <label style="font-size:12px;color:#aaa;">
+      Pemisah hasil Copy:
+    </label>
+    <select id="separator">
+      <option value="*">Pemisah (*)</option>
+      <option value="#">Pemisah (#)</option>
+      <option value=",">Pemisah (,)</option>
+      <option value=".">Pemisah (.)</option>
+      <option value=" ">Pemisah Spasi</option>
+    </select>
+  </div>
+
+  <button
+    type="button"
+    id="mainButton"
+    class="btn-custom btn-main"
+    onclick="handleMainButton()"
+  >
+    Proses Rekayasa
+  </button>
+
+  <div id="errorBox" class="error-box"></div>
+
+</div>
+
+<div id="sessionContainer"></div>
+
+<script>
+
+/* ==========================================
+   KONFIGURASI REKAYASA
+   ========================================== */
+
+const SESSION_COUNT = 3;
+
+let processed = false;
+
+let sessionData = {};
+
+const MAP_BESAR = [
+  "56789", // 0
+  "56789", // 1
+  "56789", // 2
+  "56789", // 3
+  "56789", // 4
+  "12340", // 5
+  "12340", // 6
+  "12340", // 7
+  "12340", // 8
+  "12340"  // 9
+];
+
+const MAP_KECIL = [
+  "89012", // 0
+  "12390", // 1
+  "12340", // 2
+  "12345", // 3
+  "23456", // 4
+  "34567", // 5
+  "45678", // 6
+  "56789", // 7
+  "67890", // 8
+  "78901"  // 9
+];
+
+const MAP_SEDANG = [
+  "34567", // 0
+  "45678", // 1
+  "56789", // 2
+  "67890", // 3
+  "78901", // 4
+  "89012", // 5
+  "12390", // 6
+  "12340", // 7
+  "12345", // 8
+  "23456"  // 9
+];
+
+const MAP_DIGIT_BESAR = {
+  "0": "56789",
+  "2": "56789",
+  "4": "56789",
+  "1": "56789",
+  "3": "56789",
+  "9": "12340",
+  "5": "12340",
+  "6": "12340",
+  "7": "12340",
+  "8": "12340"
+};
+
+const MAP_DIGIT_KECIL = {
+  "0": "12340",
+  "2": "12340",
+  "4": "12340",
+  "1": "12340",
+  "3": "12340",
+  "9": "56789",
+  "5": "56789",
+  "6": "56789",
+  "7": "56789",
+  "8": "56789"
+};
+
+const MAP_DIGIT_SEDANG = {
+  "0": "579",
+  "2": "579",
+  "4": "579",
+  "1": "68",
+  "3": "68",
+  "9": "240",
+  "5": "240",
+  "7": "240",
+  "6": "13",
+  "8": "13"
+};
+
+
+/* ==========================================
+   DIGITAL ROOT
+   ========================================== */
+
+function getJumlah1D(val) {
+
+  while (val >= 10) {
+    val = Math.floor(val / 10) + (val % 10);
+  }
+
+  return val;
+}
+
+
+/* ==========================================
+   BESAR / KECIL
+   ========================================== */
+
+function getBK(digit) {
+  return digit >= 5 ? "Besar" : "Kecil";
+}
+
+
+/* ==========================================
+   GANJIL / GENAP
+   ========================================== */
+
+function getGG(digit) {
+  return digit % 2 === 0 ? "Genap" : "Ganjil";
+}
+
+
+/* ==========================================
+   SCORING PER DIGIT
+   ========================================== */
+
+function hitungScore(a, b) {
+
+  a = Number(a);
+  b = Number(b);
+
+  if (a === b) {
+    return 0.5;
+  }
+
+  const samaGG = getGG(a) === getGG(b);
+  const samaBK = getBK(a) === getBK(b);
+
+  if (samaGG && samaBK) {
+    return 1;
+  }
+
+  if (samaGG || samaBK) {
+    return 2;
+  }
+
+  return 3;
+}
+
+
+/* ==========================================
+   KLASIFIKASI SCORE
+   ========================================== */
+
+function klasifikasiScore(total) {
+
+  if (total >= 4) {
+    return "BESAR";
+  }
+
+  if (total <= 2) {
+    return "KECIL";
+  }
+
+  return "SEDANG";
+}
+
+
+/* ==========================================
+   GENERATE 14 PARAMETER
+   ========================================== */
+
+function generateParameter(ref, kategori) {
+
+  const d1 = Number(ref[0]);
+  const d2 = Number(ref[1]);
+
+  const jumlah = getJumlah1D(d1 + d2);
+  const selisih = Math.abs(d1 - d2);
+
+  let digit1OFF = "";
+  let digit2OFF = "";
+
+  let jumlahOFF = "";
+  let selisihOFF = "";
+
+  if (kategori === "BESAR") {
+
+    digit1OFF = MAP_DIGIT_BESAR[d1];
+    digit2OFF = MAP_DIGIT_BESAR[d2];
+
+    jumlahOFF = MAP_BESAR[jumlah];
+    selisihOFF = MAP_BESAR[selisih];
+
+  } else if (kategori === "KECIL") {
+
+    digit1OFF = MAP_DIGIT_KECIL[d1];
+    digit2OFF = MAP_DIGIT_KECIL[d2];
+
+    jumlahOFF = MAP_KECIL[jumlah];
+    selisihOFF = MAP_KECIL[selisih];
+
+  } else {
+
+    digit1OFF = MAP_DIGIT_SEDANG[d1];
+    digit2OFF = MAP_DIGIT_SEDANG[d2];
+
+    jumlahOFF = MAP_SEDANG[jumlah];
+    selisihOFF = MAP_SEDANG[selisih];
+
+  }
+
+  const bk1 = getBK(d1);
+  const bk2 = getBK(d2);
+
+  const gg1 = getGG(d1);
+  const gg2 = getGG(d2);
+
+  const homoGG = gg1 === gg2 ? "Homo" : "Silang";
+
+  const homoBK = bk1 === bk2 ? "Homo" : "Silang";
+
+  const angka = Number(ref);
+
+  const tengah = angka >= 25 && angka <= 74
+    ? "Tengah"
+    : "Tepi";
+
+  const jumlahBK = jumlah >= 5
+    ? "Jbesar"
+    : "Jkecil";
+
+  const jumlahGG = jumlah % 2 === 0
+    ? "Jgenap"
+    : "Jganjil";
+
+  let bangpis = "Normal";
+
+  if (d1 > d2) {
+    bangpis = "Kempis";
+  } else if (d1 < d2) {
+    bangpis = "Kembang";
+  }
+
+  return {
+
+    off1: digit1OFF,
+    off2: digit2OFF,
+    jumlahOFF: jumlahOFF,
+    selisihOFF: selisihOFF,
+
+    bk1: bk1,
+    gg1: gg1,
+
+    bk2: bk2,
+    gg2: gg2,
+
+    homoGG: homoGG,
+    homoBK: homoBK,
+
+    tengah: tengah,
+
+    jumlahBK: jumlahBK,
+    jumlahGG: jumlahGG,
+
+    bangpis: bangpis,
+
+    jumlah: jumlah,
+    selisih: selisih
+
+  };
+}
+
+
+/* ==========================================
+   MEMBUAT TAMPILAN SESI
+   ========================================== */
+
+function createSessionHTML(n) {
+
+  return `
+
+  <div class="session" id="session_${n}">
+
+    <div class="session-title">
+      SESI ${n}
+      <span id="session_ref_${n}"></span>
+    </div>
+
+    <div class="score-summary" id="score_${n}">
+      Menunggu proses rekayasa...
+    </div>
+
+    <div class="section-label">
+      14 PARAMETER OTOMATIS
+    </div>
+
+    <div class="row-fields">
+
+      <div class="field">
+        <label>1. Digit 1 OFF</label>
+        <input id="off1_${n}" readonly>
+      </div>
+
+      <div class="field">
+        <label>2. Digit 2 OFF</label>
+        <input id="off2_${n}" readonly>
+      </div>
+
+      <div class="field">
+        <label>3. Jumlah 2 Digits OFF</label>
+        <input id="jml_${n}" readonly>
+      </div>
+
+      <div class="field">
+        <label>4. Selisih 2 Digits OFF</label>
+        <input id="sls_${n}" readonly>
+      </div>
+
+      <div class="field">
+        <label>5. Digit 1 Besar/Kecil</label>
+        <select id="bk1_${n}" disabled>
+          <option value="Besar">Besar</option>
+          <option value="Kecil">Kecil</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>6. Digit 1 Ganjil/Genap</label>
+        <select id="gg1_${n}" disabled>
+          <option value="Ganjil">Ganjil</option>
+          <option value="Genap">Genap</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>7. Digit 2 Besar/Kecil</label>
+        <select id="bk2_${n}" disabled>
+          <option value="Besar">Besar</option>
+          <option value="Kecil">Kecil</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>8. Digit 2 Ganjil/Genap</label>
+        <select id="gg2_${n}" disabled>
+          <option value="Ganjil">Ganjil</option>
+          <option value="Genap">Genap</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>9. HomoGG/SilangGG</label>
+        <select id="homoGG_${n}" disabled>
+          <option value="Homo">Homo</option>
+          <option value="Silang">Silang</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>10. HomoBK/SilangBK</label>
+        <select id="homoBK_${n}" disabled>
+          <option value="Homo">Homo</option>
+          <option value="Silang">Silang</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>11. Tengah/Tepi</label>
+        <select id="tengah_${n}" disabled>
+          <option value="Tengah">Tengah</option>
+          <option value="Tepi">Tepi</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>12. Jumlah Besar/Kecil</label>
+        <select id="jumlahBK_${n}" disabled>
+          <option value="Jbesar">Jumlah Besar</option>
+          <option value="Jkecil">Jumlah Kecil</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>13. Jumlah Ganjil/Genap</label>
+        <select id="jumlahGG_${n}" disabled>
+          <option value="Jganjil">Jumlah Ganjil</option>
+          <option value="Jgenap">Jumlah Genap</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>14. Kembang/Kempis</label>
+        <select id="bangpis_${n}" disabled>
+          <option value="Normal">Normal (Tidak Diisi)</option>
+          <option value="Kembang">Kembang</option>
+          <option value="Kempis">Kempis</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="section-label">
+      TABEL LN 00 - 99
+    </div>
+
+    <table id="ln_${n}">
+      <tbody id="ln_body_${n}"></tbody>
+    </table>
+
+    <div class="section-label">
+      HASIL PATAHAN SESI ${n}
+    </div>
+
+    <div id="patah_container_${n}"></div>
+
+    <div class="terpilih-area">
+
+      <div class="panel panel-info">
+
+        <div class="panel-heading">
+
+          <span id="label_terpilih_${n}">
+            Terpilih = 0 LN
+          </span>
+
+          <div>
+            <button
+              type="button"
+              class="btn-copy-header"
+              onclick="copyTerpilih(${n},this)"
+            >Copy</button>
+
+            <button
+              type="button"
+              class="btn-clean-header"
+              onclick="cleanTerpilih(${n})"
+            >Clean</button>
+          </div>
+
+        </div>
+
+        <div class="panel-body">
+
+          <textarea
+            id="result_terpilih_${n}"
+            class="ln"
+            rows="3"
+            readonly
+          ></textarea>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  `;
+}
+
+
+/* ==========================================
+   MEMBUAT TABEL 00 - 99
+   ========================================== */
+
+function createTable(n) {
+
+  let html = "";
+
+  for (let row = 0; row < 10; row++) {
+
+    html += "<tr>";
+
+    for (let col = 0; col < 10; col++) {
+
+      let num = row * 10 + col;
+      let str = String(num).padStart(2, "0");
+
+      html += `<td id="ln_${n}_${str}">${str}</td>`;
+
+    }
+
+    html += "</tr>";
+
+  }
+
+  document.getElementById(`ln_body_${n}`).innerHTML = html;
+
+}
+
+
+/* ==========================================
+   INISIALISASI TIGA SESI
+   ========================================== */
+
+function initializeSessions() {
+
+  let html = "";
+
+  for (let n = 1; n <= SESSION_COUNT; n++) {
+    html += createSessionHTML(n);
+  }
+
+  document.getElementById("sessionContainer").innerHTML = html;
+
+  for (let n = 1; n <= SESSION_COUNT; n++) {
+    createTable(n);
+  }
+
+}
+
+initializeSessions();
+
+
+/* ==========================================
+   MENGISI PARAMETER OTOMATIS
+   ========================================== */
+
+function fillParameters(n, p) {
+
+  document.getElementById(`off1_${n}`).value = p.off1;
+
+  document.getElementById(`off2_${n}`).value = p.off2;
+
+  document.getElementById(`jml_${n}`).value = p.jumlahOFF;
+
+  document.getElementById(`sls_${n}`).value = p.selisihOFF;
+
+  const fields = {
+
+    bk1: p.bk1,
+    gg1: p.gg1,
+
+    bk2: p.bk2,
+    gg2: p.gg2,
+
+    homoGG: p.homoGG,
+    homoBK: p.homoBK,
+
+    tengah: p.tengah,
+
+    jumlahBK: p.jumlahBK,
+    jumlahGG: p.jumlahGG,
+
+    bangpis: p.bangpis
+
+  };
+
+  Object.keys(fields).forEach(key => {
+
+    document.getElementById(`${key}_${n}`).value = fields[key];
+
+  });
+
+}
+
+
+/* ==========================================
+   MEMBACA PARAMETER SESI
+   ========================================== */
+
+function getParameters(n) {
+
+  return {
+
+    off1: document.getElementById(`off1_${n}`).value,
+
+    off2: document.getElementById(`off2_${n}`).value,
+
+    jml: document.getElementById(`jml_${n}`).value,
+
+    sls: document.getElementById(`sls_${n}`).value,
+
+    bk1: document.getElementById(`bk1_${n}`).value,
+
+    gg1: document.getElementById(`gg1_${n}`).value,
+
+    bk2: document.getElementById(`bk2_${n}`).value,
+
+    gg2: document.getElementById(`gg2_${n}`).value,
+
+    homoGG: document.getElementById(`homoGG_${n}`).value,
+
+    homoBK: document.getElementById(`homoBK_${n}`).value,
+
+    tengah: document.getElementById(`tengah_${n}`).value,
+
+    jumlahBK: document.getElementById(`jumlahBK_${n}`).value,
+
+    jumlahGG: document.getElementById(`jumlahGG_${n}`).value,
+
+    bangpis: document.getElementById(`bangpis_${n}`).value
+
+  };
+
+}
+
+
+/* ==========================================
+   PROSES PATAHAN
+   ========================================== */
+
+function prosesPatahan(n) {
+
+  const p = getParameters(n);
+
+  let resultBuckets = {};
+
+  for (let i = 0; i < 100; i++) {
+
+    let numStr = String(i).padStart(2, "0");
+
+    let k = Number(numStr[0]);
+    let e = Number(numStr[1]);
+
+    let jumlah = getJumlah1D(k + e);
+
+    let selisih = Math.abs(k - e);
+
+    let patahCount = 0;
+
+    /* DIGIT 1 OFF */
+
+    if (p.off1.includes(String(k))) {
+      patahCount++;
+    }
+
+    /* DIGIT 2 OFF */
+
+    if (p.off2.includes(String(e))) {
+      patahCount++;
+    }
+
+    /* JUMLAH OFF */
+
+    if (p.jml.includes(String(jumlah))) {
+      patahCount++;
+    }
+
+    /* SELISIH OFF */
+
+    if (p.sls.includes(String(selisih))) {
+      patahCount++;
+    }
+
+    /* DIGIT 1 BESAR / KECIL */
+
+    if (p.bk1 === "Besar" && k < 5) {
+      patahCount++;
+    }
+
+    if (p.bk1 === "Kecil" && k >= 5) {
+      patahCount++;
+    }
+
+    /* DIGIT 1 GANJIL / GENAP */
+
+    if (p.gg1 === "Ganjil" && k % 2 === 0) {
+      patahCount++;
+    }
+
+    if (p.gg1 === "Genap" && k % 2 !== 0) {
+      patahCount++;
+    }
+
+    /* DIGIT 2 BESAR / KECIL */
+
+    if (p.bk2 === "Besar" && e < 5) {
+      patahCount++;
+    }
+
+    if (p.bk2 === "Kecil" && e >= 5) {
+      patahCount++;
+    }
+
+    /* DIGIT 2 GANJIL / GENAP */
+
+    if (p.gg2 === "Ganjil" && e % 2 === 0) {
+      patahCount++;
+    }
+
+    if (p.gg2 === "Genap" && e % 2 !== 0) {
+      patahCount++;
+    }
+
+    /* HOMO GG / SILANG GG */
+
+    const samaGG = (k % 2) === (e % 2);
+
+    if (p.homoGG === "Homo" && !samaGG) {
+      patahCount++;
+    }
+
+    if (p.homoGG === "Silang" && samaGG) {
+      patahCount++;
+    }
+
+    /* HOMO BK / SILANG BK */
+
+    const samaBK = getBK(k) === getBK(e);
+
+    if (p.homoBK === "Homo" && !samaBK) {
+      patahCount++;
+    }
+
+    if (p.homoBK === "Silang" && samaBK) {
+      patahCount++;
+    }
+
+    /* TENGAH / TEPI */
+
+    if (p.tengah === "Tengah" && (i < 25 || i > 74)) {
+      patahCount++;
+    }
+
+    if (p.tengah === "Tepi" && (i >= 25 && i <= 74)) {
+      patahCount++;
+    }
+
+    /* JUMLAH BESAR / KECIL */
+
+    if (p.jumlahBK === "Jbesar" && jumlah < 5) {
+      patahCount++;
+    }
+
+    if (p.jumlahBK === "Jkecil" && jumlah >= 5) {
+      patahCount++;
+    }
+
+    /* JUMLAH GANJIL / GENAP */
+
+    if (p.jumlahGG === "Jganjil" && jumlah % 2 === 0) {
+      patahCount++;
+    }
+
+    if (p.jumlahGG === "Jgenap" && jumlah % 2 !== 0) {
+      patahCount++;
+    }
+
+    /* KEMBANG / KEMPIS */
+
+    if (p.bangpis === "Kembang" && k >= e) {
+      patahCount++;
+    }
+
+    if (p.bangpis === "Kempis" && k <= e) {
+      patahCount++;
+    }
+
+    /* MASUKKAN KE BUCKET */
+
+    if (!resultBuckets[patahCount]) {
+      resultBuckets[patahCount] = [];
+    }
+
+    resultBuckets[patahCount].push(numStr);
+
+    /* WARNA TABEL */
+
+    const cell = document.getElementById(`ln_${n}_${numStr}`);
+
+    if (cell) {
+
+      let classColor = patahCount <= 4
+        ? `patah-${patahCount}`
+        : "patah-high";
+
+      cell.classList.add(classColor);
+
+    }
+
+  }
+
+  sessionData[n].buckets = resultBuckets;
+
+  renderDynamicPanels(n, resultBuckets);
+
+}
+
+
+/* ==========================================
+   RENDER HASIL PATAHAN
+   ========================================== */
+
+function renderDynamicPanels(n, resultBuckets) {
+
+  const container = document.getElementById(`patah_container_${n}`);
+
+  container.innerHTML = "";
+
+  const sortedKeys = Object.keys(resultBuckets)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  const separator = document.getElementById("separator").value;
+
+  sortedKeys.forEach(patahVal => {
+
+    const dataArray = resultBuckets[patahVal];
+
+    if (!dataArray || dataArray.length === 0) return;
+
+    let title = patahVal === 0
+      ? "LN TOP"
+      : `Patah ${patahVal}`;
+
+    let panelClass = "panel-danger";
+
+    if (patahVal === 0) {
+      panelClass = "panel-primary";
+    } else if (patahVal === 1 || patahVal === 2) {
+      panelClass = "panel-success";
+    }
+
+    const panelDiv = document.createElement("div");
+
+    panelDiv.className = `panel ${panelClass} result-panel`;
+
+    const textareaId = `patah_box_${n}_${patahVal}`;
+
+    const heading = document.createElement("div");
+
+    heading.className = "panel-heading";
+
+    const titleSpan = document.createElement("span");
+
+    titleSpan.textContent = `${title} = ${dataArray.length} LN`;
+
+    const copyButton = document.createElement("button");
+
+    copyButton.type = "button";
+    copyButton.className = "btn-copy-header";
+    copyButton.textContent = "Copy";
+
+    copyButton.onclick = function() {
+      copyAndAppendTerpilih(n, patahVal, this);
+    };
+
+    heading.appendChild(titleSpan);
+    heading.appendChild(copyButton);
+
+    const body = document.createElement("div");
+
+    body.className = "panel-body";
+
+    const textarea = document.createElement("textarea");
+
+    textarea.id = textareaId;
+    textarea.className = "ln";
+    textarea.rows = 2;
+    textarea.readOnly = true;
+    textarea.value = dataArray.join(separator);
+
+    body.appendChild(textarea);
+
+    panelDiv.appendChild(heading);
+    panelDiv.appendChild(body);
+
+    container.appendChild(panelDiv);
+
+  });
+
+}
+
+
+/* ==========================================
+   COPY PATAH DAN GABUNG TERPILIH
+   ========================================== */
+
+function copyAndAppendTerpilih(n, patahVal, btn) {
+
+  const items = sessionData[n].buckets[patahVal] || [];
+
+  if (items.length === 0) return;
+
+  items.forEach(item => {
+
+    if (!sessionData[n].selected.includes(item)) {
+      sessionData[n].selected.push(item);
+    }
+
+  });
+
+  renderTerpilihArea(n);
+
+  const separator = document.getElementById("separator").value;
+
+  copyText(items.join(separator), btn);
+
+}
+
+
+/* ==========================================
+   RENDER TERPILIH
+   ========================================== */
+
+function renderTerpilihArea(n) {
+
+  const list = sessionData[n].selected;
+
+  const separator = document.getElementById("separator").value;
+
+  document.getElementById(`label_terpilih_${n}`).textContent =
+    `Terpilih = ${list.length} LN`;
+
+  document.getElementById(`result_terpilih_${n}`).value =
+    list.join(separator);
+
+}
+
+
+/* ==========================================
+   COPY TERPILIH
+   ========================================== */
+
+function copyTerpilih(n, btn) {
+
+  const text = document.getElementById(`result_terpilih_${n}`).value;
+
+  if (!text) return;
+
+  copyText(text, btn);
+
+}
+
+
+/* ==========================================
+   CLEAN TERPILIH
+   ========================================== */
+
+function cleanTerpilih(n) {
+
+  sessionData[n].selected = [];
+
+  renderTerpilihArea(n);
+
+}
+
+
+/* ==========================================
+   COPY TEXT
+   ========================================== */
+
+function copyText(text, btn) {
+
+  if (!text) return;
+
+  function success() {
+    showCopySuccess(btn);
+  }
+
+  if (navigator.clipboard && window.isSecureContext) {
+
+    navigator.clipboard.writeText(text)
+      .then(success)
+      .catch(() => fallbackCopy(text, btn));
+
+  } else {
+
+    fallbackCopy(text, btn);
+
+  }
+
+}
+
+
+/* ==========================================
+   FALLBACK COPY
+   ========================================== */
+
+function fallbackCopy(text, btn) {
+
+  const temp = document.createElement("textarea");
+
+  temp.value = text;
+
+  temp.style.position = "fixed";
+  temp.style.left = "-9999px";
+
+  document.body.appendChild(temp);
+
+  temp.select();
+
+  try {
+    document.execCommand("copy");
+    showCopySuccess(btn);
+  } catch (err) {
+    btn.textContent = "Gagal Copy";
+  }
+
+  document.body.removeChild(temp);
+
+}
+
+
+/* ==========================================
+   COPY SUCCESS
+   ========================================== */
+
+function showCopySuccess(btn) {
+
+  const oldText = btn.textContent;
+
+  const oldBackground = btn.style.background;
+  const oldColor = btn.style.color;
+
+  btn.textContent = "Copied!";
+  btn.style.background = "#4caf50";
+  btn.style.color = "#fff";
+
+  setTimeout(() => {
+
+    btn.textContent = oldText;
+    btn.style.background = oldBackground;
+    btn.style.color = oldColor;
+
+  }, 1200);
+
+}
+
+
+/* ==========================================
+   PROSES REKAYASA UTAMA
+   ========================================== */
+
+function prosesRekayasa() {
+
+  const input = document.getElementById("dataInput").value.trim();
+
+  const errorBox = document.getElementById("errorBox");
+
+  errorBox.style.display = "none";
+  errorBox.textContent = "";
+
+  /* VALIDASI INPUT */
+
+  const match = input.match(/^(\d{4})\s*,\s*(\d{4})$/);
+
+  if (!match) {
+
+    errorBox.textContent =
+      "Format input salah. Masukkan dua angka 4D, contoh: 1255,5038";
+
+    errorBox.style.display = "block";
+
+    return false;
+
+  }
+
+  const angka1 = match[1];
+  const angka2 = match[2];
+
+  /* PEMBENTUKAN TIGA SESI */
+
+  const sessions = [
+
+    {
+      left: angka1.substring(0, 2),
+      right: angka2.substring(0, 2)
+    },
+
+    {
+      left: angka1.substring(1, 3),
+      right: angka2.substring(1, 3)
+    },
+
+    {
+      left: angka1.substring(2, 4),
+      right: angka2.substring(2, 4)
+    }
+
+  ];
+
+  /* RESET DATA INTERNAL */
+
+  sessionData = {};
+
+  for (let n = 1; n <= SESSION_COUNT; n++) {
+
+    sessionData[n] = {
+      selected: [],
+      buckets: {}
+    };
+
+  }
+
+  /* PROSES MASING-MASING SESI */
+
+  sessions.forEach((s, index) => {
+
+    const n = index + 1;
+
+    const a1 = s.left[0];
+    const a2 = s.left[1];
+
+    const b1 = s.right[0];
+    const b2 = s.right[1];
+
+    const score1 = hitungScore(a1, b1);
+
+    const score2 = hitungScore(a2, b2);
+
+    const totalScore = score1 + score2;
+
+    const kategori = klasifikasiScore(totalScore);
+
+    /* REFERENSI ADALAH ANGKA SETELAH VS */
+
+    const parameter = generateParameter(s.right, kategori);
+
+    document.getElementById(`session_ref_${n}`).textContent =
+      `(${s.left} vs ${s.right})`;
+
+    /* TAMPILKAN SCORE */
+
+    const scoreText =
+
+      `Perbandingan : ${s.left} vs ${s.right}\n` +
+
+      `Digit 1 : ${a1} vs ${b1} = ${score1}\n` +
+
+      `Digit 2 : ${a2} vs ${b2} = ${score2}\n` +
+
+      `Total Score : ${totalScore}\n` +
+
+      `Klasifikasi : ${kategori}\n` +
+
+      `Referensi : ${s.right}\n` +
+
+      `Jumlah Digital : ${parameter.jumlah}\n` +
+
+      `Selisih : ${parameter.selisih}`;
+
+    document.getElementById(`score_${n}`).textContent = scoreText;
+
+    /* ISI 14 PARAMETER */
+
+    fillParameters(n, parameter);
+
+    /* PROSES PATAHAN INDEPENDEN */
+
+    prosesPatahan(n);
+
+  });
+
+  processed = true;
+
+  return true;
+
+}
+
+
+/* ==========================================
+   TOMBOL PROSES / RESET
+   ========================================== */
+
+function handleMainButton() {
+
+  if (!processed) {
+
+    const success = prosesRekayasa();
+
+    if (success) {
+
+      const btn = document.getElementById("mainButton");
+
+      btn.textContent = "Reset";
+
+      btn.style.background = "#f44336";
+
+    }
+
+  } else {
+
+    resetAll();
+
+  }
+
+}
+
+
+/* ==========================================
+   RESET SELURUH PROGRAM
+   ========================================== */
+
+function resetAll() {
+
+  document.getElementById("dataInput").value = "";
+
+  document.getElementById("errorBox").style.display = "none";
+
+  sessionData = {};
+
+  for (let n = 1; n <= SESSION_COUNT; n++) {
+
+    /* RESET SCORE */
+
+    document.getElementById(`score_${n}`).textContent =
+      "Menunggu proses rekayasa...";
+
+    document.getElementById(`session_ref_${n}`).textContent = "";
+
+    /* RESET 4 OFF */
+
+    ["off1", "off2", "jml", "sls"].forEach(id => {
+
+      document.getElementById(`${id}_${n}`).value = "";
+
+    });
+
+    /* RESET SELECT */
+
+    const defaults = {
+
+      bk1: "Besar",
+      gg1: "Ganjil",
+
+      bk2: "Besar",
+      gg2: "Ganjil",
+
+      homoGG: "Homo",
+      homoBK: "Homo",
+
+      tengah: "Tengah",
+
+      jumlahBK: "Jbesar",
+      jumlahGG: "Jganjil",
+
+      bangpis: "Normal"
+
+    };
+
+    Object.keys(defaults).forEach(key => {
+
+      document.getElementById(`${key}_${n}`).value = defaults[key];
+
+    });
+
+    /* RESET WARNA TABEL */
+
+    document.querySelectorAll(`#ln_${n} td`).forEach(td => {
+
+      td.className = "";
+
+    });
+
+    /* RESET HASIL */
+
+    document.getElementById(`patah_container_${n}`).innerHTML = "";
+
+    /* RESET TERPILIH */
+
+    document.getElementById(`label_terpilih_${n}`).textContent =
+      "Terpilih = 0 LN";
+
+    document.getElementById(`result_terpilih_${n}`).value = "";
+
+  }
+
+  processed = false;
+
+  const btn = document.getElementById("mainButton");
+
+  btn.textContent = "Proses Rekayasa";
+
+  btn.style.background = "#d81b60";
+
+}
+
+
+/* ==========================================
+   UPDATE PEMISAH TERPILIH
+   ========================================== */
+
+document.getElementById("separator").addEventListener("change", function() {
+
+  for (let n = 1; n <= SESSION_COUNT; n++) {
+
+    if (sessionData[n]) {
+      renderTerpilihArea(n);
+    }
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
